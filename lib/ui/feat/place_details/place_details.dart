@@ -1,7 +1,10 @@
+import 'package:destinos_app/data/repositories/app_database.dart';
 import 'package:flutter/material.dart';
 
 class PlaceDetails extends StatefulWidget {
-  const PlaceDetails({super.key});
+  final PlaceData place;
+
+  const PlaceDetails({super.key, required this.place});
 
   @override
   State<PlaceDetails> createState() => _PlaceDetailsState();
@@ -29,13 +32,13 @@ class _PlaceDetailsState extends State<PlaceDetails> {
                 mainAxisSize: .min,
                 children: [
                   Text(
-                    'Destino 1',
+                    widget.place.name,
                     style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
                   ),
                   Padding(
                     padding: const EdgeInsets.only(right: 50),
                     child: Text(
-                      'Lorem ipsum dolor sit amet consequectur dolor sit amet',
+                      widget.place.address,
                     ),
                   ),
                 ],
