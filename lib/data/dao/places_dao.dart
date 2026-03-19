@@ -18,4 +18,24 @@ class PlacesDao extends DatabaseAccessor<AppDatabase>
         ])
     ).get();
   }
+
+  Future<List<PlaceData>> searchPlaces(String query) {
+    return (
+      select(place)
+        ..where((table) => table.name.like('%$query%'))
+        ..orderBy([
+          (table) => OrderingTerm.asc(table.name)
+        ])
+    ).get();
+  }
+
+  Future<List<String>> getAllCategories() async {
+    final result = await customSelect(
+      'SELECT DISTINCT category FROM places',
+      readsFrom: {place},
+    ).get();
+
+    final values = result.map((row) => row.read<String>('category')).toList();
+    return values;
+  }
 }
