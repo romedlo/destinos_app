@@ -1,4 +1,5 @@
 import 'package:destinos_app/data/repositories/app_database.dart';
+import 'package:destinos_app/ui/feat/place_details/map_screen.dart';
 import 'package:flutter/material.dart';
 
 class PlaceDetails extends StatefulWidget {
@@ -23,7 +24,7 @@ class _PlaceDetailsState extends State<PlaceDetails> {
               color: Colors.grey[300],
               width: .infinity,
               height: 250,
-              child: Icon(Icons.landscape, size: 50,),
+              child: Icon(Icons.landscape, size: 50),
             ),
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
@@ -37,11 +38,15 @@ class _PlaceDetailsState extends State<PlaceDetails> {
                   ),
                   Padding(
                     padding: const EdgeInsets.only(right: 50),
-                    child: Text(
-                      widget.place.address,
-                    ),
+                    child: Text(widget.place.address),
                   ),
                 ],
+              ),
+            ),
+            Expanded(
+              child: MapScreen(
+                lat: widget.place.lat,
+                lng: widget.place.lon,
               ),
             ),
           ],

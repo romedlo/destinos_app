@@ -8,7 +8,7 @@ class Place extends Table {
   TextColumn get name => text()();
   TextColumn get address => text()();
   TextColumn get category => text()();
-  IntColumn get lat => integer()();
-  IntColumn get lon => integer()();
+  RealColumn get lat => real()();
+  RealColumn get lon => real()();
   TextColumn get imageUrl => text().named('image_url').nullable()();
 }

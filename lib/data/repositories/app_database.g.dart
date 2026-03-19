@@ -50,20 +50,20 @@ class $PlaceTable extends Place with TableInfo<$PlaceTable, PlaceData> {
   );
   static const VerificationMeta _latMeta = const VerificationMeta('lat');
   @override
-  late final GeneratedColumn<int> lat = GeneratedColumn<int>(
+  late final GeneratedColumn<double> lat = GeneratedColumn<double>(
     'lat',
     aliasedName,
     false,
-    type: DriftSqlType.int,
+    type: DriftSqlType.double,
     requiredDuringInsert: true,
   );
   static const VerificationMeta _lonMeta = const VerificationMeta('lon');
   @override
-  late final GeneratedColumn<int> lon = GeneratedColumn<int>(
+  late final GeneratedColumn<double> lon = GeneratedColumn<double>(
     'lon',
     aliasedName,
     false,
-    type: DriftSqlType.int,
+    type: DriftSqlType.double,
     requiredDuringInsert: true,
   );
   static const VerificationMeta _imageUrlMeta = const VerificationMeta(
@@ -176,11 +176,11 @@ class $PlaceTable extends Place with TableInfo<$PlaceTable, PlaceData> {
         data['${effectivePrefix}category'],
       )!,
       lat: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
+        DriftSqlType.double,
         data['${effectivePrefix}lat'],
       )!,
       lon: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
+        DriftSqlType.double,
         data['${effectivePrefix}lon'],
       )!,
       imageUrl: attachedDatabase.typeMapping.read(
@@ -201,8 +201,8 @@ class PlaceData extends DataClass implements Insertable<PlaceData> {
   final String name;
   final String address;
   final String category;
-  final int lat;
-  final int lon;
+  final double lat;
+  final double lon;
   final String? imageUrl;
   const PlaceData({
     required this.id,
@@ -220,8 +220,8 @@ class PlaceData extends DataClass implements Insertable<PlaceData> {
     map['name'] = Variable<String>(name);
     map['address'] = Variable<String>(address);
     map['category'] = Variable<String>(category);
-    map['lat'] = Variable<int>(lat);
-    map['lon'] = Variable<int>(lon);
+    map['lat'] = Variable<double>(lat);
+    map['lon'] = Variable<double>(lon);
     if (!nullToAbsent || imageUrl != null) {
       map['image_url'] = Variable<String>(imageUrl);
     }
@@ -252,8 +252,8 @@ class PlaceData extends DataClass implements Insertable<PlaceData> {
       name: serializer.fromJson<String>(json['name']),
       address: serializer.fromJson<String>(json['address']),
       category: serializer.fromJson<String>(json['category']),
-      lat: serializer.fromJson<int>(json['lat']),
-      lon: serializer.fromJson<int>(json['lon']),
+      lat: serializer.fromJson<double>(json['lat']),
+      lon: serializer.fromJson<double>(json['lon']),
       imageUrl: serializer.fromJson<String?>(json['imageUrl']),
     );
   }
@@ -265,8 +265,8 @@ class PlaceData extends DataClass implements Insertable<PlaceData> {
       'name': serializer.toJson<String>(name),
       'address': serializer.toJson<String>(address),
       'category': serializer.toJson<String>(category),
-      'lat': serializer.toJson<int>(lat),
-      'lon': serializer.toJson<int>(lon),
+      'lat': serializer.toJson<double>(lat),
+      'lon': serializer.toJson<double>(lon),
       'imageUrl': serializer.toJson<String?>(imageUrl),
     };
   }
@@ -276,8 +276,8 @@ class PlaceData extends DataClass implements Insertable<PlaceData> {
     String? name,
     String? address,
     String? category,
-    int? lat,
-    int? lon,
+    double? lat,
+    double? lon,
     Value<String?> imageUrl = const Value.absent(),
   }) => PlaceData(
     id: id ?? this.id,
@@ -335,8 +335,8 @@ class PlaceCompanion extends UpdateCompanion<PlaceData> {
   final Value<String> name;
   final Value<String> address;
   final Value<String> category;
-  final Value<int> lat;
-  final Value<int> lon;
+  final Value<double> lat;
+  final Value<double> lon;
   final Value<String?> imageUrl;
   final Value<int> rowid;
   const PlaceCompanion({
@@ -354,8 +354,8 @@ class PlaceCompanion extends UpdateCompanion<PlaceData> {
     required String name,
     required String address,
     required String category,
-    required int lat,
-    required int lon,
+    required double lat,
+    required double lon,
     this.imageUrl = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
@@ -369,8 +369,8 @@ class PlaceCompanion extends UpdateCompanion<PlaceData> {
     Expression<String>? name,
     Expression<String>? address,
     Expression<String>? category,
-    Expression<int>? lat,
-    Expression<int>? lon,
+    Expression<double>? lat,
+    Expression<double>? lon,
     Expression<String>? imageUrl,
     Expression<int>? rowid,
   }) {
@@ -391,8 +391,8 @@ class PlaceCompanion extends UpdateCompanion<PlaceData> {
     Value<String>? name,
     Value<String>? address,
     Value<String>? category,
-    Value<int>? lat,
-    Value<int>? lon,
+    Value<double>? lat,
+    Value<double>? lon,
     Value<String?>? imageUrl,
     Value<int>? rowid,
   }) {
@@ -424,10 +424,10 @@ class PlaceCompanion extends UpdateCompanion<PlaceData> {
       map['category'] = Variable<String>(category.value);
     }
     if (lat.present) {
-      map['lat'] = Variable<int>(lat.value);
+      map['lat'] = Variable<double>(lat.value);
     }
     if (lon.present) {
-      map['lon'] = Variable<int>(lon.value);
+      map['lon'] = Variable<double>(lon.value);
     }
     if (imageUrl.present) {
       map['image_url'] = Variable<String>(imageUrl.value);
@@ -472,8 +472,8 @@ typedef $$PlaceTableCreateCompanionBuilder =
       required String name,
       required String address,
       required String category,
-      required int lat,
-      required int lon,
+      required double lat,
+      required double lon,
       Value<String?> imageUrl,
       Value<int> rowid,
     });
@@ -483,8 +483,8 @@ typedef $$PlaceTableUpdateCompanionBuilder =
       Value<String> name,
       Value<String> address,
       Value<String> category,
-      Value<int> lat,
-      Value<int> lon,
+      Value<double> lat,
+      Value<double> lon,
       Value<String?> imageUrl,
       Value<int> rowid,
     });
@@ -517,12 +517,12 @@ class $$PlaceTableFilterComposer extends Composer<_$AppDatabase, $PlaceTable> {
     builder: (column) => ColumnFilters(column),
   );
 
-  ColumnFilters<int> get lat => $composableBuilder(
+  ColumnFilters<double> get lat => $composableBuilder(
     column: $table.lat,
     builder: (column) => ColumnFilters(column),
   );
 
-  ColumnFilters<int> get lon => $composableBuilder(
+  ColumnFilters<double> get lon => $composableBuilder(
     column: $table.lon,
     builder: (column) => ColumnFilters(column),
   );
@@ -562,12 +562,12 @@ class $$PlaceTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
-  ColumnOrderings<int> get lat => $composableBuilder(
+  ColumnOrderings<double> get lat => $composableBuilder(
     column: $table.lat,
     builder: (column) => ColumnOrderings(column),
   );
 
-  ColumnOrderings<int> get lon => $composableBuilder(
+  ColumnOrderings<double> get lon => $composableBuilder(
     column: $table.lon,
     builder: (column) => ColumnOrderings(column),
   );
@@ -599,10 +599,10 @@ class $$PlaceTableAnnotationComposer
   GeneratedColumn<String> get category =>
       $composableBuilder(column: $table.category, builder: (column) => column);
 
-  GeneratedColumn<int> get lat =>
+  GeneratedColumn<double> get lat =>
       $composableBuilder(column: $table.lat, builder: (column) => column);
 
-  GeneratedColumn<int> get lon =>
+  GeneratedColumn<double> get lon =>
       $composableBuilder(column: $table.lon, builder: (column) => column);
 
   GeneratedColumn<String> get imageUrl =>
@@ -641,8 +641,8 @@ class $$PlaceTableTableManager
                 Value<String> name = const Value.absent(),
                 Value<String> address = const Value.absent(),
                 Value<String> category = const Value.absent(),
-                Value<int> lat = const Value.absent(),
-                Value<int> lon = const Value.absent(),
+                Value<double> lat = const Value.absent(),
+                Value<double> lon = const Value.absent(),
                 Value<String?> imageUrl = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => PlaceCompanion(
@@ -661,8 +661,8 @@ class $$PlaceTableTableManager
                 required String name,
                 required String address,
                 required String category,
-                required int lat,
-                required int lon,
+                required double lat,
+                required double lon,
                 Value<String?> imageUrl = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => PlaceCompanion.insert(
