@@ -98,6 +98,12 @@ class PlacesListModel extends ChangeNotifier {
     getAllPlaces();
   }
 
+  Future<void> toggleFavorite(PlaceData place) async {
+    final updatedPlace = place.copyWith(favorite: !place.favorite);
+    await _placesDao.updateFavorite(updatedPlace);
+    notifyListeners();
+  }
+
   @override
   void dispose() {
     _searchController.dispose();

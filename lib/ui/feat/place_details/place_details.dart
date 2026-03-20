@@ -3,6 +3,7 @@ import 'package:destinos_app/data/repositories/app_database.dart';
 import 'package:destinos_app/ui/feat/place_details/map_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
+import 'package:share_plus/share_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 class PlaceDetails extends StatefulWidget {
@@ -34,7 +35,6 @@ class _PlaceDetailsState extends State<PlaceDetails> {
       toolbarHeight: imageHeight - blurHeight,
       flexibleSpace: Stack(
         children: [
-
           Hero(
             tag: widget.place.id,
             child: SizedBox(
@@ -47,10 +47,7 @@ class _PlaceDetailsState extends State<PlaceDetails> {
                       placeholder: (context, url) =>
                           Image.asset('assets/images/placeholder.jpg'),
                     )
-                  : Image.asset(
-                      'assets/images/placeholder.jpg',
-                      fit: .cover,
-                    ),
+                  : Image.asset('assets/images/placeholder.jpg', fit: .cover),
             ),
           ),
 
@@ -129,16 +126,7 @@ class _PlaceDetailsState extends State<PlaceDetails> {
           ),
           color: Colors.white,
           iconSize: 24,
-          onPressed: () {},
-        ),
-        IconButton(
-          icon: Icon(
-            Icons.favorite,
-            shadows: [Shadow(color: Colors.black87, blurRadius: 10)],
-          ),
-          color: Colors.white,
-          iconSize: 24,
-          onPressed: () {},
+          onPressed: _sharePlace,
         ),
       ],
     );
@@ -174,10 +162,12 @@ class _PlaceDetailsState extends State<PlaceDetails> {
     return 'https://maps.googleapis.com/maps/api/place/photo?maxwidth=1000&photo_reference=${widget.place.photoRef}&key=$key';
   }
 
+  void _sharePlace() {
+    SharePlus.instance.share(ShareParams(uri: _getMapsLink()));
+  }
+
   Future<void> openMap() async {
-    final Uri url = Uri.parse(
-      'https://www.google.com/maps/search/?api=1&query=${widget.place.lat},${widget.place.lon}',
-    );
+    final url = _getMapsLink();
 
     if (await canLaunchUrl(url)) {
       await launchUrl(url, mode: LaunchMode.externalApplication);
@@ -186,5 +176,11 @@ class _PlaceDetailsState extends State<PlaceDetails> {
         context,
       ).showSnackBar(SnackBar(content: Text('No se pudo abrir el mapa')));
     }
+  }
+
+  Uri _getMapsLink() {
+    return Uri.parse(
+      'https://www.google.com/maps/search/?api=1&query=${widget.place.lat},${widget.place.lon}',
+    );
   }
 }
