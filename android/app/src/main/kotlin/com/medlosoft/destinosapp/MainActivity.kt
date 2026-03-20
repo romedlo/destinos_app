@@ -1,4 +1,4 @@
-package com.example.destinos_app
+package com.medlosoft.destinosapp
 
 import io.flutter.embedding.android.FlutterActivity
 
