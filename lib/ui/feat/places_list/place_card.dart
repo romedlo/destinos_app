@@ -1,6 +1,8 @@
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:destinos_app/data/repositories/app_database.dart';
 import 'package:destinos_app/ui/feat/place_details/place_details.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_dotenv/flutter_dotenv.dart';
 
 class PlaceCard extends StatelessWidget {
   final PlaceData place;
@@ -25,7 +27,28 @@ class PlaceCard extends StatelessWidget {
                 ),
                 width: .infinity,
                 height: 100,
-                child: Icon(Icons.landscape),
+                child: ClipRRect(
+                  borderRadius: BorderRadius.only(
+                    topLeft: Radius.circular(10),
+                    topRight: Radius.circular(10),
+                  ),
+                  child: Hero(
+                    tag: place.id,
+                    child: place.photoRef != null
+                        ? CachedNetworkImage(
+                            imageUrl: _getPlaceImage(),
+                            fit: .cover,
+                            placeholder: (context, url) => Image.asset(
+                              'assets/images/placeholder.jpg',
+                              fit: .cover,
+                            ),
+                          )
+                        : Image.asset(
+                            'assets/images/placeholder.jpg',
+                            fit: .cover,
+                          ),
+                  ),
+                ),
               ),
             ),
             Padding(
@@ -44,9 +67,12 @@ class PlaceCard extends StatelessWidget {
               child: Container(
                 decoration: BoxDecoration(
                   color: Theme.of(context).primaryColor,
-                  borderRadius: BorderRadius.circular(10)
+                  borderRadius: BorderRadius.circular(10),
                 ),
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 1),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 1,
+                ),
                 child: Text(
                   place.category.toUpperCase(),
                   textAlign: .center,
@@ -64,6 +90,11 @@ class PlaceCard extends StatelessWidget {
         ),
       ),
     );
+  }
+
+  String _getPlaceImage() {
+    final key = dotenv.env['MAPS_API_KEY'];
+    return 'https://maps.googleapis.com/maps/api/place/photo?maxwidth=1000&photo_reference=${place.photoRef}&key=$key';
   }
 
   void _openDetails(BuildContext context) {

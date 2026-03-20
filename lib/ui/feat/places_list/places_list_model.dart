@@ -37,9 +37,14 @@ class PlacesListModel extends ChangeNotifier {
     // Aquí simulamos un tiempo de espera
     await Future.delayed(const Duration(milliseconds: 300));
 
-    _places.clear();
-    _places.addAll(await _placesDao.getAllPlaces());
-    _loadState = LoadState.loaded;
+    try {
+      _places.clear();
+      _places.addAll(await _placesDao.getAllPlaces());
+      _loadState = LoadState.loaded;
+    } catch (e) {
+      _loadState = LoadState.error;
+    }
+
     notifyListeners();
     return _places;
   }

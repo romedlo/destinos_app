@@ -10,12 +10,16 @@ class $PlaceTable extends Place with TableInfo<$PlaceTable, PlaceData> {
   $PlaceTable(this.attachedDatabase, [this._alias]);
   static const VerificationMeta _idMeta = const VerificationMeta('id');
   @override
-  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
     'id',
     aliasedName,
     false,
-    type: DriftSqlType.string,
-    requiredDuringInsert: true,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
   );
   static const VerificationMeta _nameMeta = const VerificationMeta('name');
   @override
@@ -66,16 +70,42 @@ class $PlaceTable extends Place with TableInfo<$PlaceTable, PlaceData> {
     type: DriftSqlType.double,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _imageUrlMeta = const VerificationMeta(
-    'imageUrl',
+  static const VerificationMeta _placeIdMeta = const VerificationMeta(
+    'placeId',
   );
   @override
-  late final GeneratedColumn<String> imageUrl = GeneratedColumn<String>(
-    'image_url',
+  late final GeneratedColumn<String> placeId = GeneratedColumn<String>(
+    'place_id',
     aliasedName,
     true,
     type: DriftSqlType.string,
     requiredDuringInsert: false,
+  );
+  static const VerificationMeta _photoRefMeta = const VerificationMeta(
+    'photoRef',
+  );
+  @override
+  late final GeneratedColumn<String> photoRef = GeneratedColumn<String>(
+    'photo_reference',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _favoriteMeta = const VerificationMeta(
+    'favorite',
+  );
+  @override
+  late final GeneratedColumn<bool> favorite = GeneratedColumn<bool>(
+    'favorite',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("favorite" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
   );
   @override
   List<GeneratedColumn> get $columns => [
@@ -85,7 +115,9 @@ class $PlaceTable extends Place with TableInfo<$PlaceTable, PlaceData> {
     category,
     lat,
     lon,
-    imageUrl,
+    placeId,
+    photoRef,
+    favorite,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -101,8 +133,6 @@ class $PlaceTable extends Place with TableInfo<$PlaceTable, PlaceData> {
     final data = instance.toColumns(true);
     if (data.containsKey('id')) {
       context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
-    } else if (isInserting) {
-      context.missing(_idMeta);
     }
     if (data.containsKey('name')) {
       context.handle(
@@ -144,23 +174,35 @@ class $PlaceTable extends Place with TableInfo<$PlaceTable, PlaceData> {
     } else if (isInserting) {
       context.missing(_lonMeta);
     }
-    if (data.containsKey('image_url')) {
+    if (data.containsKey('place_id')) {
       context.handle(
-        _imageUrlMeta,
-        imageUrl.isAcceptableOrUnknown(data['image_url']!, _imageUrlMeta),
+        _placeIdMeta,
+        placeId.isAcceptableOrUnknown(data['place_id']!, _placeIdMeta),
+      );
+    }
+    if (data.containsKey('photo_reference')) {
+      context.handle(
+        _photoRefMeta,
+        photoRef.isAcceptableOrUnknown(data['photo_reference']!, _photoRefMeta),
+      );
+    }
+    if (data.containsKey('favorite')) {
+      context.handle(
+        _favoriteMeta,
+        favorite.isAcceptableOrUnknown(data['favorite']!, _favoriteMeta),
       );
     }
     return context;
   }
 
   @override
-  Set<GeneratedColumn> get $primaryKey => const {};
+  Set<GeneratedColumn> get $primaryKey => {id};
   @override
   PlaceData map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
     return PlaceData(
       id: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
+        DriftSqlType.int,
         data['${effectivePrefix}id'],
       )!,
       name: attachedDatabase.typeMapping.read(
@@ -183,10 +225,18 @@ class $PlaceTable extends Place with TableInfo<$PlaceTable, PlaceData> {
         DriftSqlType.double,
         data['${effectivePrefix}lon'],
       )!,
-      imageUrl: attachedDatabase.typeMapping.read(
+      placeId: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
-        data['${effectivePrefix}image_url'],
+        data['${effectivePrefix}place_id'],
       ),
+      photoRef: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}photo_reference'],
+      ),
+      favorite: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}favorite'],
+      )!,
     );
   }
 
@@ -197,13 +247,15 @@ class $PlaceTable extends Place with TableInfo<$PlaceTable, PlaceData> {
 }
 
 class PlaceData extends DataClass implements Insertable<PlaceData> {
-  final String id;
+  final int id;
   final String name;
   final String address;
   final String category;
   final double lat;
   final double lon;
-  final String? imageUrl;
+  final String? placeId;
+  final String? photoRef;
+  final bool favorite;
   const PlaceData({
     required this.id,
     required this.name,
@@ -211,20 +263,26 @@ class PlaceData extends DataClass implements Insertable<PlaceData> {
     required this.category,
     required this.lat,
     required this.lon,
-    this.imageUrl,
+    this.placeId,
+    this.photoRef,
+    required this.favorite,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
-    map['id'] = Variable<String>(id);
+    map['id'] = Variable<int>(id);
     map['name'] = Variable<String>(name);
     map['address'] = Variable<String>(address);
     map['category'] = Variable<String>(category);
     map['lat'] = Variable<double>(lat);
     map['lon'] = Variable<double>(lon);
-    if (!nullToAbsent || imageUrl != null) {
-      map['image_url'] = Variable<String>(imageUrl);
+    if (!nullToAbsent || placeId != null) {
+      map['place_id'] = Variable<String>(placeId);
     }
+    if (!nullToAbsent || photoRef != null) {
+      map['photo_reference'] = Variable<String>(photoRef);
+    }
+    map['favorite'] = Variable<bool>(favorite);
     return map;
   }
 
@@ -236,9 +294,13 @@ class PlaceData extends DataClass implements Insertable<PlaceData> {
       category: Value(category),
       lat: Value(lat),
       lon: Value(lon),
-      imageUrl: imageUrl == null && nullToAbsent
+      placeId: placeId == null && nullToAbsent
           ? const Value.absent()
-          : Value(imageUrl),
+          : Value(placeId),
+      photoRef: photoRef == null && nullToAbsent
+          ? const Value.absent()
+          : Value(photoRef),
+      favorite: Value(favorite),
     );
   }
 
@@ -248,37 +310,43 @@ class PlaceData extends DataClass implements Insertable<PlaceData> {
   }) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return PlaceData(
-      id: serializer.fromJson<String>(json['id']),
+      id: serializer.fromJson<int>(json['id']),
       name: serializer.fromJson<String>(json['name']),
       address: serializer.fromJson<String>(json['address']),
       category: serializer.fromJson<String>(json['category']),
       lat: serializer.fromJson<double>(json['lat']),
       lon: serializer.fromJson<double>(json['lon']),
-      imageUrl: serializer.fromJson<String?>(json['imageUrl']),
+      placeId: serializer.fromJson<String?>(json['placeId']),
+      photoRef: serializer.fromJson<String?>(json['photoRef']),
+      favorite: serializer.fromJson<bool>(json['favorite']),
     );
   }
   @override
   Map<String, dynamic> toJson({ValueSerializer? serializer}) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return <String, dynamic>{
-      'id': serializer.toJson<String>(id),
+      'id': serializer.toJson<int>(id),
       'name': serializer.toJson<String>(name),
       'address': serializer.toJson<String>(address),
       'category': serializer.toJson<String>(category),
       'lat': serializer.toJson<double>(lat),
       'lon': serializer.toJson<double>(lon),
-      'imageUrl': serializer.toJson<String?>(imageUrl),
+      'placeId': serializer.toJson<String?>(placeId),
+      'photoRef': serializer.toJson<String?>(photoRef),
+      'favorite': serializer.toJson<bool>(favorite),
     };
   }
 
   PlaceData copyWith({
-    String? id,
+    int? id,
     String? name,
     String? address,
     String? category,
     double? lat,
     double? lon,
-    Value<String?> imageUrl = const Value.absent(),
+    Value<String?> placeId = const Value.absent(),
+    Value<String?> photoRef = const Value.absent(),
+    bool? favorite,
   }) => PlaceData(
     id: id ?? this.id,
     name: name ?? this.name,
@@ -286,7 +354,9 @@ class PlaceData extends DataClass implements Insertable<PlaceData> {
     category: category ?? this.category,
     lat: lat ?? this.lat,
     lon: lon ?? this.lon,
-    imageUrl: imageUrl.present ? imageUrl.value : this.imageUrl,
+    placeId: placeId.present ? placeId.value : this.placeId,
+    photoRef: photoRef.present ? photoRef.value : this.photoRef,
+    favorite: favorite ?? this.favorite,
   );
   PlaceData copyWithCompanion(PlaceCompanion data) {
     return PlaceData(
@@ -296,7 +366,9 @@ class PlaceData extends DataClass implements Insertable<PlaceData> {
       category: data.category.present ? data.category.value : this.category,
       lat: data.lat.present ? data.lat.value : this.lat,
       lon: data.lon.present ? data.lon.value : this.lon,
-      imageUrl: data.imageUrl.present ? data.imageUrl.value : this.imageUrl,
+      placeId: data.placeId.present ? data.placeId.value : this.placeId,
+      photoRef: data.photoRef.present ? data.photoRef.value : this.photoRef,
+      favorite: data.favorite.present ? data.favorite.value : this.favorite,
     );
   }
 
@@ -309,14 +381,25 @@ class PlaceData extends DataClass implements Insertable<PlaceData> {
           ..write('category: $category, ')
           ..write('lat: $lat, ')
           ..write('lon: $lon, ')
-          ..write('imageUrl: $imageUrl')
+          ..write('placeId: $placeId, ')
+          ..write('photoRef: $photoRef, ')
+          ..write('favorite: $favorite')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode =>
-      Object.hash(id, name, address, category, lat, lon, imageUrl);
+  int get hashCode => Object.hash(
+    id,
+    name,
+    address,
+    category,
+    lat,
+    lon,
+    placeId,
+    photoRef,
+    favorite,
+  );
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -327,18 +410,21 @@ class PlaceData extends DataClass implements Insertable<PlaceData> {
           other.category == this.category &&
           other.lat == this.lat &&
           other.lon == this.lon &&
-          other.imageUrl == this.imageUrl);
+          other.placeId == this.placeId &&
+          other.photoRef == this.photoRef &&
+          other.favorite == this.favorite);
 }
 
 class PlaceCompanion extends UpdateCompanion<PlaceData> {
-  final Value<String> id;
+  final Value<int> id;
   final Value<String> name;
   final Value<String> address;
   final Value<String> category;
   final Value<double> lat;
   final Value<double> lon;
-  final Value<String?> imageUrl;
-  final Value<int> rowid;
+  final Value<String?> placeId;
+  final Value<String?> photoRef;
+  final Value<bool> favorite;
   const PlaceCompanion({
     this.id = const Value.absent(),
     this.name = const Value.absent(),
@@ -346,33 +432,35 @@ class PlaceCompanion extends UpdateCompanion<PlaceData> {
     this.category = const Value.absent(),
     this.lat = const Value.absent(),
     this.lon = const Value.absent(),
-    this.imageUrl = const Value.absent(),
-    this.rowid = const Value.absent(),
+    this.placeId = const Value.absent(),
+    this.photoRef = const Value.absent(),
+    this.favorite = const Value.absent(),
   });
   PlaceCompanion.insert({
-    required String id,
+    this.id = const Value.absent(),
     required String name,
     required String address,
     required String category,
     required double lat,
     required double lon,
-    this.imageUrl = const Value.absent(),
-    this.rowid = const Value.absent(),
-  }) : id = Value(id),
-       name = Value(name),
+    this.placeId = const Value.absent(),
+    this.photoRef = const Value.absent(),
+    this.favorite = const Value.absent(),
+  }) : name = Value(name),
        address = Value(address),
        category = Value(category),
        lat = Value(lat),
        lon = Value(lon);
   static Insertable<PlaceData> custom({
-    Expression<String>? id,
+    Expression<int>? id,
     Expression<String>? name,
     Expression<String>? address,
     Expression<String>? category,
     Expression<double>? lat,
     Expression<double>? lon,
-    Expression<String>? imageUrl,
-    Expression<int>? rowid,
+    Expression<String>? placeId,
+    Expression<String>? photoRef,
+    Expression<bool>? favorite,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
@@ -381,20 +469,22 @@ class PlaceCompanion extends UpdateCompanion<PlaceData> {
       if (category != null) 'category': category,
       if (lat != null) 'lat': lat,
       if (lon != null) 'lon': lon,
-      if (imageUrl != null) 'image_url': imageUrl,
-      if (rowid != null) 'rowid': rowid,
+      if (placeId != null) 'place_id': placeId,
+      if (photoRef != null) 'photo_reference': photoRef,
+      if (favorite != null) 'favorite': favorite,
     });
   }
 
   PlaceCompanion copyWith({
-    Value<String>? id,
+    Value<int>? id,
     Value<String>? name,
     Value<String>? address,
     Value<String>? category,
     Value<double>? lat,
     Value<double>? lon,
-    Value<String?>? imageUrl,
-    Value<int>? rowid,
+    Value<String?>? placeId,
+    Value<String?>? photoRef,
+    Value<bool>? favorite,
   }) {
     return PlaceCompanion(
       id: id ?? this.id,
@@ -403,8 +493,9 @@ class PlaceCompanion extends UpdateCompanion<PlaceData> {
       category: category ?? this.category,
       lat: lat ?? this.lat,
       lon: lon ?? this.lon,
-      imageUrl: imageUrl ?? this.imageUrl,
-      rowid: rowid ?? this.rowid,
+      placeId: placeId ?? this.placeId,
+      photoRef: photoRef ?? this.photoRef,
+      favorite: favorite ?? this.favorite,
     );
   }
 
@@ -412,7 +503,7 @@ class PlaceCompanion extends UpdateCompanion<PlaceData> {
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
     if (id.present) {
-      map['id'] = Variable<String>(id.value);
+      map['id'] = Variable<int>(id.value);
     }
     if (name.present) {
       map['name'] = Variable<String>(name.value);
@@ -429,11 +520,14 @@ class PlaceCompanion extends UpdateCompanion<PlaceData> {
     if (lon.present) {
       map['lon'] = Variable<double>(lon.value);
     }
-    if (imageUrl.present) {
-      map['image_url'] = Variable<String>(imageUrl.value);
+    if (placeId.present) {
+      map['place_id'] = Variable<String>(placeId.value);
     }
-    if (rowid.present) {
-      map['rowid'] = Variable<int>(rowid.value);
+    if (photoRef.present) {
+      map['photo_reference'] = Variable<String>(photoRef.value);
+    }
+    if (favorite.present) {
+      map['favorite'] = Variable<bool>(favorite.value);
     }
     return map;
   }
@@ -447,8 +541,9 @@ class PlaceCompanion extends UpdateCompanion<PlaceData> {
           ..write('category: $category, ')
           ..write('lat: $lat, ')
           ..write('lon: $lon, ')
-          ..write('imageUrl: $imageUrl, ')
-          ..write('rowid: $rowid')
+          ..write('placeId: $placeId, ')
+          ..write('photoRef: $photoRef, ')
+          ..write('favorite: $favorite')
           ..write(')'))
         .toString();
   }
@@ -468,25 +563,27 @@ abstract class _$AppDatabase extends GeneratedDatabase {
 
 typedef $$PlaceTableCreateCompanionBuilder =
     PlaceCompanion Function({
-      required String id,
+      Value<int> id,
       required String name,
       required String address,
       required String category,
       required double lat,
       required double lon,
-      Value<String?> imageUrl,
-      Value<int> rowid,
+      Value<String?> placeId,
+      Value<String?> photoRef,
+      Value<bool> favorite,
     });
 typedef $$PlaceTableUpdateCompanionBuilder =
     PlaceCompanion Function({
-      Value<String> id,
+      Value<int> id,
       Value<String> name,
       Value<String> address,
       Value<String> category,
       Value<double> lat,
       Value<double> lon,
-      Value<String?> imageUrl,
-      Value<int> rowid,
+      Value<String?> placeId,
+      Value<String?> photoRef,
+      Value<bool> favorite,
     });
 
 class $$PlaceTableFilterComposer extends Composer<_$AppDatabase, $PlaceTable> {
@@ -497,7 +594,7 @@ class $$PlaceTableFilterComposer extends Composer<_$AppDatabase, $PlaceTable> {
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  ColumnFilters<String> get id => $composableBuilder(
+  ColumnFilters<int> get id => $composableBuilder(
     column: $table.id,
     builder: (column) => ColumnFilters(column),
   );
@@ -527,8 +624,18 @@ class $$PlaceTableFilterComposer extends Composer<_$AppDatabase, $PlaceTable> {
     builder: (column) => ColumnFilters(column),
   );
 
-  ColumnFilters<String> get imageUrl => $composableBuilder(
-    column: $table.imageUrl,
+  ColumnFilters<String> get placeId => $composableBuilder(
+    column: $table.placeId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get photoRef => $composableBuilder(
+    column: $table.photoRef,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get favorite => $composableBuilder(
+    column: $table.favorite,
     builder: (column) => ColumnFilters(column),
   );
 }
@@ -542,7 +649,7 @@ class $$PlaceTableOrderingComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  ColumnOrderings<String> get id => $composableBuilder(
+  ColumnOrderings<int> get id => $composableBuilder(
     column: $table.id,
     builder: (column) => ColumnOrderings(column),
   );
@@ -572,8 +679,18 @@ class $$PlaceTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
-  ColumnOrderings<String> get imageUrl => $composableBuilder(
-    column: $table.imageUrl,
+  ColumnOrderings<String> get placeId => $composableBuilder(
+    column: $table.placeId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get photoRef => $composableBuilder(
+    column: $table.photoRef,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get favorite => $composableBuilder(
+    column: $table.favorite,
     builder: (column) => ColumnOrderings(column),
   );
 }
@@ -587,7 +704,7 @@ class $$PlaceTableAnnotationComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  GeneratedColumn<String> get id =>
+  GeneratedColumn<int> get id =>
       $composableBuilder(column: $table.id, builder: (column) => column);
 
   GeneratedColumn<String> get name =>
@@ -605,8 +722,14 @@ class $$PlaceTableAnnotationComposer
   GeneratedColumn<double> get lon =>
       $composableBuilder(column: $table.lon, builder: (column) => column);
 
-  GeneratedColumn<String> get imageUrl =>
-      $composableBuilder(column: $table.imageUrl, builder: (column) => column);
+  GeneratedColumn<String> get placeId =>
+      $composableBuilder(column: $table.placeId, builder: (column) => column);
+
+  GeneratedColumn<String> get photoRef =>
+      $composableBuilder(column: $table.photoRef, builder: (column) => column);
+
+  GeneratedColumn<bool> get favorite =>
+      $composableBuilder(column: $table.favorite, builder: (column) => column);
 }
 
 class $$PlaceTableTableManager
@@ -637,14 +760,15 @@ class $$PlaceTableTableManager
               $$PlaceTableAnnotationComposer($db: db, $table: table),
           updateCompanionCallback:
               ({
-                Value<String> id = const Value.absent(),
+                Value<int> id = const Value.absent(),
                 Value<String> name = const Value.absent(),
                 Value<String> address = const Value.absent(),
                 Value<String> category = const Value.absent(),
                 Value<double> lat = const Value.absent(),
                 Value<double> lon = const Value.absent(),
-                Value<String?> imageUrl = const Value.absent(),
-                Value<int> rowid = const Value.absent(),
+                Value<String?> placeId = const Value.absent(),
+                Value<String?> photoRef = const Value.absent(),
+                Value<bool> favorite = const Value.absent(),
               }) => PlaceCompanion(
                 id: id,
                 name: name,
@@ -652,19 +776,21 @@ class $$PlaceTableTableManager
                 category: category,
                 lat: lat,
                 lon: lon,
-                imageUrl: imageUrl,
-                rowid: rowid,
+                placeId: placeId,
+                photoRef: photoRef,
+                favorite: favorite,
               ),
           createCompanionCallback:
               ({
-                required String id,
+                Value<int> id = const Value.absent(),
                 required String name,
                 required String address,
                 required String category,
                 required double lat,
                 required double lon,
-                Value<String?> imageUrl = const Value.absent(),
-                Value<int> rowid = const Value.absent(),
+                Value<String?> placeId = const Value.absent(),
+                Value<String?> photoRef = const Value.absent(),
+                Value<bool> favorite = const Value.absent(),
               }) => PlaceCompanion.insert(
                 id: id,
                 name: name,
@@ -672,8 +798,9 @@ class $$PlaceTableTableManager
                 category: category,
                 lat: lat,
                 lon: lon,
-                imageUrl: imageUrl,
-                rowid: rowid,
+                placeId: placeId,
+                photoRef: photoRef,
+                favorite: favorite,
               ),
           withReferenceMapper: (p0) => p0
               .map((e) => (e.readTable(table), BaseReferences(db, table, e)))

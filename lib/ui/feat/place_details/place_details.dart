@@ -1,6 +1,9 @@
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:destinos_app/data/repositories/app_database.dart';
 import 'package:destinos_app/ui/feat/place_details/map_screen.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_dotenv/flutter_dotenv.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 class PlaceDetails extends StatefulWidget {
   final PlaceData place;
@@ -15,43 +18,173 @@ class _PlaceDetailsState extends State<PlaceDetails> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text('Detalles del destino')),
-      body: SafeArea(
-        child: Column(
-          crossAxisAlignment: .start,
-          children: [
-            Container(
-              color: Colors.grey[300],
+      appBar: _buildAppBar(context),
+      body: SafeArea(child: _buildDetailsCard(context)),
+    );
+  }
+
+  AppBar _buildAppBar(BuildContext context) {
+    final blurHeight = MediaQuery.of(context).padding.top;
+    const imageHeight = 300.0;
+
+    return AppBar(
+      systemOverlayStyle: .light,
+      backgroundColor: Theme.of(context).colorScheme.inversePrimary,
+      automaticallyImplyLeading: false,
+      toolbarHeight: imageHeight - blurHeight,
+      flexibleSpace: Stack(
+        children: [
+
+          Hero(
+            tag: widget.place.id,
+            child: SizedBox(
               width: .infinity,
-              height: 250,
-              child: Icon(Icons.landscape, size: 50),
+              height: imageHeight,
+              child: widget.place.photoRef != null
+                  ? CachedNetworkImage(
+                      imageUrl: _getPlaceImage(),
+                      fit: .cover,
+                      placeholder: (context, url) =>
+                          Image.asset('assets/images/placeholder.jpg'),
+                    )
+                  : Image.asset(
+                      'assets/images/placeholder.jpg',
+                      fit: .cover,
+                    ),
+            ),
+          ),
+
+          ClipRRect(
+            child: SizedBox(
+              width: .infinity,
+              height: blurHeight,
+              child: BackdropFilter(
+                filter: .blur(sigmaX: 10, sigmaY: 10),
+                child: Container(color: Colors.black.withValues(alpha: .25)),
+              ),
+            ),
+          ),
+
+          Padding(
+            padding: .only(top: blurHeight),
+            child: _buildActions(context),
+          ),
+
+          Align(
+            alignment: .bottomCenter,
+            child: Container(
+              height: 50,
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: .bottomCenter,
+                  end: .topCenter,
+                  colors: [
+                    Colors.black.withValues(alpha: .90),
+                    Colors.transparent,
+                  ],
+                ),
+              ),
+            ),
+          ),
+
+          Align(
+            alignment: .bottomLeft,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+              child: Text(
+                widget.place.name,
+                style: TextStyle(
+                  fontSize: 20,
+                  fontWeight: FontWeight.bold,
+                  color: Colors.white,
+                  shadows: [Shadow(color: Colors.black87, blurRadius: 10)],
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Row _buildActions(BuildContext context) {
+    return Row(
+      children: [
+        IconButton(
+          icon: Icon(
+            Icons.chevron_left,
+            shadows: [Shadow(color: Colors.black87, blurRadius: 10)],
+          ),
+          color: Colors.white,
+          iconSize: 30,
+          onPressed: () {
+            Navigator.pop(context);
+          },
+        ),
+        Spacer(),
+        IconButton(
+          icon: Icon(
+            Icons.share,
+            shadows: [Shadow(color: Colors.black87, blurRadius: 10)],
+          ),
+          color: Colors.white,
+          iconSize: 24,
+          onPressed: () {},
+        ),
+        IconButton(
+          icon: Icon(
+            Icons.favorite,
+            shadows: [Shadow(color: Colors.black87, blurRadius: 10)],
+          ),
+          color: Colors.white,
+          iconSize: 24,
+          onPressed: () {},
+        ),
+      ],
+    );
+  }
+
+  Container _buildDetailsCard(BuildContext context) {
+    return Container(
+      margin: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+      decoration: BoxDecoration(
+        border: Border.all(color: Theme.of(context).primaryColor),
+        borderRadius: BorderRadius.circular(10),
+      ),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(10),
+        child: Column(
+          children: [
+            Expanded(
+              child: MapScreen(lat: widget.place.lat, lng: widget.place.lon),
             ),
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
-              child: Column(
-                crossAxisAlignment: .start,
-                mainAxisSize: .min,
-                children: [
-                  Text(
-                    widget.place.name,
-                    style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
-                  ),
-                  Padding(
-                    padding: const EdgeInsets.only(right: 50),
-                    child: Text(widget.place.address),
-                  ),
-                ],
-              ),
+              child: Text(widget.place.address),
             ),
-            Expanded(
-              child: MapScreen(
-                lat: widget.place.lat,
-                lng: widget.place.lon,
-              ),
-            ),
+            TextButton(onPressed: openMap, child: Text('Ver en Google Maps')),
           ],
         ),
       ),
     );
+  }
+
+  String _getPlaceImage() {
+    final key = dotenv.env['MAPS_API_KEY'];
+    return 'https://maps.googleapis.com/maps/api/place/photo?maxwidth=1000&photo_reference=${widget.place.photoRef}&key=$key';
+  }
+
+  Future<void> openMap() async {
+    final Uri url = Uri.parse(
+      'https://www.google.com/maps/search/?api=1&query=${widget.place.lat},${widget.place.lon}',
+    );
+
+    if (await canLaunchUrl(url)) {
+      await launchUrl(url, mode: LaunchMode.externalApplication);
+    } else if (mounted) {
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text('No se pudo abrir el mapa')));
+    }
   }
 }
