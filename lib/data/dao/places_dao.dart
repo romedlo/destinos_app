@@ -38,4 +38,14 @@ class PlacesDao extends DatabaseAccessor<AppDatabase>
     final values = result.map((row) => row.read<String>('category')).toList();
     return values;
   }
+
+  Future<List<PlaceData>> filterByCategory(String category) {
+    return (
+      select(place)
+        ..where((table) => table.category.equals(category))
+        ..orderBy([
+          (table) => OrderingTerm.asc(table.name)
+        ])
+    ).get();
+  }
 }

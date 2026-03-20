@@ -13,7 +13,7 @@ class PlacesList extends StatefulWidget {
 
 class _PlacesListState extends State<PlacesList> {
   final FocusNode _searchFocusNode = FocusNode();
-  final TextEditingController _searchController = TextEditingController();
+  
   bool _isSearching = false;
 
   @override
@@ -46,7 +46,7 @@ class _PlacesListState extends State<PlacesList> {
     return SliverAppBar(
       title: _isSearching
           ? TextField(
-              controller: _searchController,
+              controller: context.read<PlacesListModel>().searchController,
               focusNode: _searchFocusNode,
               decoration: InputDecoration(
                 hintText: 'Buscar',
@@ -66,12 +66,12 @@ class _PlacesListState extends State<PlacesList> {
           onPressed: () {
             setState(() {
               _isSearching = !_isSearching;
-              if (!_isSearching) {
-                _searchFocusNode.unfocus();
-                _searchController.clear();
-                context.read<PlacesListModel>().getAllPlaces();
-              } else {
+
+              if (_isSearching) {
                 _searchFocusNode.requestFocus();
+              } else {
+                _searchFocusNode.unfocus();
+                context.read<PlacesListModel>().getAllPlaces();
               }
             });
           },
@@ -85,18 +85,18 @@ class _PlacesListState extends State<PlacesList> {
       selector: (context, model) => model.loadState,
       builder: (context, loadState, child) {
         if (loadState == LoadState.loading) {
-          return const SliverToBoxAdapter(
+          return const SliverFillRemaining(
             child: Center(child: CircularProgressIndicator()),
           );
         }
         if (loadState == LoadState.error) {
-          return const SliverToBoxAdapter(
+          return const SliverFillRemaining(
             child: Center(child: Text('Error al cargar los destinos')),
           );
         }
 
         if (context.read<PlacesListModel>().places.isEmpty) {
-          return const SliverToBoxAdapter(
+          return const SliverFillRemaining(
             child: Center(child: Text('No hay destinos')),
           );
         }
@@ -147,12 +147,29 @@ class _PlacesListState extends State<PlacesList> {
               padding: const .symmetric(horizontal: 10),
               itemCount: context.read<PlacesListModel>().categories.length,
               itemBuilder: (context, index) {
+                final category =
+                    context.read<PlacesListModel>().categories[index];
+
                 return Padding(
                   padding: const .symmetric(horizontal: 5),
-                  child: Chip(
-                    label: Text(
-                      context.read<PlacesListModel>().categories[index],
-                    ),
+                  child: Selector<PlacesListModel, String?>(
+                    selector: (context, model) => model.selectedCategory,
+                    shouldRebuild: (previous, next) => category == next || category == previous,
+                    builder: (context, selectedCategory, child) {
+                      return ChoiceChip(
+                        label: Text(category),
+                        selected: selectedCategory == category,
+                        onSelected: (value) {
+                          if (value) {
+                            context
+                                .read<PlacesListModel>()
+                                .filterByCategory(category);
+                          } else {
+                            context.read<PlacesListModel>().clearCategoryFilter();
+                          }
+                        },
+                      );
+                    },
                   ),
                 );
               },
@@ -166,7 +183,6 @@ class _PlacesListState extends State<PlacesList> {
   @override
   void dispose() {
     _searchFocusNode.dispose();
-    _searchController.dispose();
     super.dispose();
   }
 }

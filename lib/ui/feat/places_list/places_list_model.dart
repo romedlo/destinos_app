@@ -1,4 +1,3 @@
-
 import 'package:destinos_app/data/dao/places_dao.dart';
 import 'package:destinos_app/data/repositories/app_database.dart';
 import 'package:flutter/material.dart';
@@ -18,12 +17,26 @@ class PlacesListModel extends ChangeNotifier {
   LoadState _categoriesLoadState = LoadState.loading;
   LoadState get categoriesLoadState => _categoriesLoadState;
 
+  String? _selectedCategory;
+  String? get selectedCategory => _selectedCategory;
+
+  final TextEditingController _searchController = TextEditingController();
+  TextEditingController get searchController => _searchController;
+
   PlacesListModel(this._placesDao) {
     getAllPlaces();
     getAllCategories();
   }
 
   Future<List<PlaceData>> getAllPlaces() async {
+    _selectedCategory = null;
+    _searchController.clear();
+    _loadState = LoadState.loading;
+    notifyListeners();
+
+    // Aquí simulamos un tiempo de espera
+    await Future.delayed(const Duration(milliseconds: 300));
+
     _places.clear();
     _places.addAll(await _placesDao.getAllPlaces());
     _loadState = LoadState.loaded;
@@ -39,24 +52,52 @@ class PlacesListModel extends ChangeNotifier {
     return _categories;
   }
 
-  Future<List<PlaceData>> searchPlaces(String query) async {
+  Future<void> searchPlaces(String query) async {
+    _selectedCategory = null;
     _loadState = LoadState.loading;
     notifyListeners();
 
     // Aquí simulamos un tiempo de espera
-    await Future.delayed(const Duration(milliseconds: 500));
+    await Future.delayed(const Duration(milliseconds: 300));
 
     _places.clear();
     _places.addAll(await _placesDao.searchPlaces(query));
     _loadState = LoadState.loaded;
 
     notifyListeners();
-    return _places;
+  }
+
+  Future<void> filterByCategory(String category) async {
+    _searchController.clear();
+    _selectedCategory = category;
+    _loadState = LoadState.loading;
+    notifyListeners();
+
+    // Aquí simulamos un tiempo de espera
+    await Future.delayed(const Duration(milliseconds: 300));
+
+    _places.clear();
+    _places.addAll(await _placesDao.filterByCategory(category));
+    _loadState = LoadState.loaded;
+    notifyListeners();
+  }
+
+  Future<void> clearCategoryFilter() async {
+    _selectedCategory = null;
+    _loadState = LoadState.loading;
+    notifyListeners();
+
+    // Aquí simulamos un tiempo de espera
+    await Future.delayed(const Duration(milliseconds: 300));
+
+    getAllPlaces();
+  }
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
   }
 }
 
-enum LoadState {
-  loading,
-  loaded,
-  error,
-}
+enum LoadState { loading, loaded, error }
