@@ -45,9 +45,11 @@ class _PlaceDetailsState extends State<PlaceDetails> {
                       imageUrl: _getPlaceImage(),
                       fit: .cover,
                       placeholder: (context, url) =>
-                          Image.asset('assets/images/placeholder.jpg'),
+                          _buildPlaceholderImage(),
+                      errorWidget: (context, url, error) =>
+                          _buildPlaceholderImage(),
                     )
-                  : Image.asset('assets/images/placeholder.jpg', fit: .cover),
+                  : _buildPlaceholderImage(),
             ),
           ),
 
@@ -102,6 +104,10 @@ class _PlaceDetailsState extends State<PlaceDetails> {
         ],
       ),
     );
+  }
+
+  Widget _buildPlaceholderImage() {
+    return Image.asset('assets/images/placeholder.jpg', fit: .cover);
   }
 
   Row _buildActions(BuildContext context) {

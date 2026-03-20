@@ -38,15 +38,12 @@ class PlaceCard extends StatelessWidget {
                         ? CachedNetworkImage(
                             imageUrl: _getPlaceImage(),
                             fit: .cover,
-                            placeholder: (context, url) => Image.asset(
-                              'assets/images/placeholder.jpg',
-                              fit: .cover,
-                            ),
+                            placeholder: (context, url) =>
+                                _buildPlaceholderImage(),
+                            errorWidget: (context, url, error) =>
+                                _buildPlaceholderImage(),
                           )
-                        : Image.asset(
-                            'assets/images/placeholder.jpg',
-                            fit: .cover,
-                          ),
+                        : _buildPlaceholderImage(),
                   ),
                 ),
               ),
@@ -89,6 +86,13 @@ class PlaceCard extends StatelessWidget {
           ],
         ),
       ),
+    );
+  }
+
+  Widget _buildPlaceholderImage() {
+    return Image.asset(
+      'assets/images/placeholder.jpg',
+      fit: .cover,
     );
   }
 
